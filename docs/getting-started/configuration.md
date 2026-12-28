@@ -484,7 +484,7 @@ jarvis serve --host 127.0.0.1 --port 9000 --model qwen3:8b --agent simple
 
 ---
 
-### `[analytics]` — Removed in the openjarvis-aman fork
+### `[analytics]` — Removed in the OpenRias fork
 
 External usage analytics (PostHog) were removed entirely from this fork:
 there is no analytics backend, `jarvis init` never asks for consent, and

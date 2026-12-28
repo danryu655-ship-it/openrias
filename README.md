@@ -1,3 +1,14 @@
+# OpenRias
+
+**OpenRias** is a hardened, privacy-first fork of [OpenJarvis](https://github.com/open-jarvis/OpenJarvis)
+(Stanford Hazy Research & contributors, Apache-2.0 — original license and attribution
+preserved below). Telemetry is removed, Gmail/Calendar are read-only, remote installers
+are gone, file tools are workspace-scoped by default, and uploads are capped.
+See [Fork Security & Attribution](#fork-security--attribution) for the full list.
+Internal package/module names remain `openjarvis` to avoid breaking imports.
+
+---
+
 <div align="center">
   <img alt="OpenJarvis" src="assets/OpenJarvis_Horizontal_Logo.png" width="400">
 
@@ -40,7 +51,7 @@ OpenJarvis is that stack. It is a framework for local-first personal AI, built a
 
 ## Fork Security & Attribution
 
-- **Fork Name:** `openjarvis-aman` (on `danryu655-ship-it`)
+- **Fork Name:** `openrias` (on `danryu655-ship-it`, formerly `openjarvis-aman`)
 - **Pinned Upstream Commit:** `c3ed63f1d2a2c0c1f7dabbc69050e1968a11dc10` (from [OpenJarvis Upstream](https://github.com/open-jarvis/OpenJarvis))
 - **Original License:** Apache-2.0 (Stanford Hazy Research & contributors)
 
@@ -70,8 +81,8 @@ Automated script installers have been removed for security. Follow these manual 
 ### Setup Steps
 1. Clone this repository:
    ```powershell
-   git clone https://github.com/danryu655-ship-it/openjarvis-aman.git
-   cd openjarvis-aman
+   git clone https://github.com/danryu655-ship-it/openrias.git
+   cd openrias
    ```
 2. Create a virtual environment and sync dependencies:
    ```powershell

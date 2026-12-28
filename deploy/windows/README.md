@@ -12,7 +12,7 @@ PowerShell, without WSL2 or Docker.
 > fork. Install manually from a clone you can inspect first:
 
 ```powershell
-git clone https://github.com/danryu655-ship-it/openjarvis-aman.git "$env:LOCALAPPDATA\OpenJarvis\src"
+git clone https://github.com/danryu655-ship-it/openrias.git "$env:LOCALAPPDATA\OpenJarvis\src"
 cd "$env:LOCALAPPDATA\OpenJarvis\src"
 uv sync --extra desktop --group desktop-native
 ```

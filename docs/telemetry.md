@@ -1,4 +1,4 @@
-# Telemetry (openjarvis-aman fork)
+# Telemetry (OpenRias fork)
 
 > **External usage analytics were removed in this fork.** There is no
 > PostHog endpoint, no install beacon, and no usage event sent anywhere.
