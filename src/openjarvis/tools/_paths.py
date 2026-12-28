@@ -28,7 +28,8 @@ def file_tool_kwargs(name: str, config: Any = None) -> dict[str, List[str]]:
 def resolve_allowed_dirs(allowed_dirs: Optional[List[str]]) -> List[str]:
     """Return *allowed_dirs*, or ``[security] allowed_dirs`` from the config.
 
-    An explicit empty list keeps the historical unrestricted behaviour. Invalid
+    An explicit empty list is the documented opt-out (unrestricted); the
+    config default restricts file tools to the OpenJarvis workspace. Invalid
     or unreadable configuration must never silently remove a restriction.
     """
     if allowed_dirs is None:

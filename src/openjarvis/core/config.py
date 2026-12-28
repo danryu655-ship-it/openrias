@@ -1449,8 +1449,12 @@ class SecurityConfig:
     local_engine_bypass: bool = False
     local_tool_bypass: bool = False
     profile: str = ""
-    # Directories file_read/file_write may touch; empty means unrestricted.
-    allowed_dirs: List[str] = field(default_factory=list)
+    # Directories file_read/file_write may touch. Secure by default in this
+    # fork: only the OpenJarvis workspace. Set explicitly in config.toml to
+    # widen; an explicit empty list is the documented opt-out (unrestricted).
+    allowed_dirs: List[str] = field(
+        default_factory=lambda: [str(get_config_dir() / "workspace")]
+    )
     vault_key_path: str = field(
         default_factory=lambda: str(get_config_dir() / ".vault_key")
     )

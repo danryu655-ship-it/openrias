@@ -57,8 +57,8 @@ python -c "from openjarvis.core.config import load_config; print(load_config().t
 | Tool | Scope |
 |------|-------|
 | `shell_exec` | Any command, as your user. 30s default timeout, 300s max, output capped at 100 KB per stream. |
-| `file_read` | Any readable path. 1 MB cap. |
-| `file_write` | Any writable path. 10 MB cap, can create parent directories. |
+| `file_read` | Workspace only by default (`[security] allowed_dirs`). 1 MB cap. |
+| `file_write` | Workspace only by default (`[security] allowed_dirs`). 10 MB cap, can create parent directories. |
 | `apply_patch` | Applies unified diffs to any path. |
 | `code_interpreter` | Python in a subprocess, behind a coarse pattern blocklist. |
 
@@ -71,7 +71,11 @@ a set of directories. When the argument is not passed they use
 allowed_dirs = ["/home/user/workspace"]
 ```
 
-When the list is empty (the default) every path is allowed. This restricts only
+By default in this fork the list contains only the OpenJarvis workspace
+(`~/.openjarvis/workspace`), so file tools cannot touch the rest of your
+home directory. Widen it explicitly in `config.toml` as above; an explicit
+empty list (`allowed_dirs = []`) is the documented opt-out and allows every
+path. This restricts only
 these two tools; `shell_exec`, `apply_patch` and `code_interpreter` are not
 affected, so use the container sandbox if you need a real filesystem jail.
 Relative file names resolve inside the first allowed directory. Paths using

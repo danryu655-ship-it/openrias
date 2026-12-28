@@ -4,47 +4,23 @@ Phase-1 of the native-Windows-support RFC (#298). Mirrors the Linux
 (`deploy/systemd/`) and macOS (`deploy/launchd/`) deployments — but for
 PowerShell, without WSL2 or Docker.
 
-## One-liner install
+## Install (manual — fork policy)
 
-In an elevated-or-regular PowerShell:
-
-```powershell
-irm https://open-jarvis.github.io/OpenJarvis/install.ps1 | iex
-```
-
-What it does:
-
-1. Refuses non-Windows hosts and Windows < 10 1809.
-2. Checks Python 3.11 – 3.13 (3.14 has no numpy wheels yet — see #432).
-3. Checks `git` on PATH.
-4. Installs `uv` (https://astral.sh/uv) if absent.
-5. Clones the OpenJarvis repository to `%LOCALAPPDATA%\OpenJarvis`
-   (override with `$env:OPENJARVIS_HOME`).
-6. Runs `uv sync --extra desktop --group desktop-native` so the FastAPI server,
-   speech backend, and native extension are importable.
-7. Optionally prompts to register a scheduled task that auto-starts the
-   server at logon.
-
-Flags (when invoked directly rather than via `irm | iex`):
-
-| Flag | Effect |
-|------|--------|
-| `-Service` | Register the scheduled task without prompting |
-| `-SkipService` | Don't prompt; don't register |
-| `-Force` | Re-run all steps even if already done |
-
-`irm | iex` can't pass `param()` args into a piped script string, so
-the same knobs are honored via env vars when the corresponding flag is
-absent:
+> **This fork removed the upstream auto-installer.** Do not pipe a remote
+> script into PowerShell (`irm ... | iex`): it executes unreviewed code
+> from the network and installs upstream OpenJarvis, not this hardened
+> fork. Install manually from a clone you can inspect first:
 
 ```powershell
-$env:OPENJARVIS_SKIP_SERVICE = '1'
-irm https://open-jarvis.github.io/OpenJarvis/install.ps1 | iex
+git clone https://github.com/danryu655-ship-it/openjarvis-aman.git "$env:LOCALAPPDATA\OpenJarvis\src"
+cd "$env:LOCALAPPDATA\OpenJarvis\src"
+uv sync --extra desktop --group desktop-native
 ```
 
-The available env vars: `OPENJARVIS_SKIP_SERVICE`, `OPENJARVIS_SERVICE`,
-`OPENJARVIS_FORCE`. If you need richer control, save the script first
-(`irm ... -OutFile install.ps1; .\install.ps1 -Force`).
+Prerequisites: Windows 10 1809+, Python 3.11-3.13, `git` and `uv`
+(https://astral.sh/uv) on PATH. Review the clone before running anything
+from it. Registering the auto-start scheduled task is a separate, explicit
+step below — nothing auto-starts by default.
 
 ## Manual scheduled-task setup
 
@@ -108,12 +84,8 @@ git pull --ff-only
 uv sync --extra desktop --group desktop-native
 ```
 
-Or re-run the installer with `-Force`:
-
-```powershell
-irm https://open-jarvis.github.io/OpenJarvis/install.ps1 | iex
-# (then re-run with the file directly, passing -Force)
-```
+There is no auto-installer in this fork; update only from the clone above
+after reviewing what changed.
 
 ## Uninstall
 

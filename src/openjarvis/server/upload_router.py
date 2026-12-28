@@ -23,6 +23,36 @@ router = APIRouter(prefix="/v1/connectors/upload", tags=["upload"])
 
 _ALLOWED_EXTENSIONS = {".txt", ".md", ".csv", ".pdf", ".docx"}
 
+# Upload caps (fork hardening): bound memory use per request. Files are read
+# in chunks and rejected as soon as a cap is exceeded, instead of buffering
+# an unbounded upload with ``await upload.read()``.
+_MAX_FILE_BYTES = 25 * 1024 * 1024  # 25 MiB per file
+_MAX_TOTAL_BYTES = 50 * 1024 * 1024  # 50 MiB per request
+_MAX_FILES = 20
+_READ_CHUNK_BYTES = 1024 * 1024
+
+
+async def _read_upload_capped(upload: UploadFile, remaining_total: int) -> bytes:
+    """Read *upload* in chunks, raising 413 past the per-file/total caps."""
+    limit = min(_MAX_FILE_BYTES, remaining_total)
+    chunks: list[bytes] = []
+    size = 0
+    while True:
+        chunk = await upload.read(_READ_CHUNK_BYTES)
+        if not chunk:
+            break
+        size += len(chunk)
+        if size > limit:
+            raise HTTPException(
+                status_code=413,
+                detail=(
+                    f"Upload too large: per-file limit is {_MAX_FILE_BYTES} "
+                    f"bytes and per-request limit is {_MAX_TOTAL_BYTES} bytes."
+                ),
+            )
+        chunks.append(chunk)
+    return b"".join(chunks)
+
 
 def _chunk_text(text: str, max_chars: int = 1000) -> List[str]:
     """Split *text* into ~max_chars pieces at paragraph boundaries."""
@@ -158,8 +188,14 @@ async def ingest_files(
     title: Optional[str] = Form(None),
 ) -> IngestResponse:
     """Ingest uploaded files into the knowledge store."""
+    if len(files) > _MAX_FILES:
+        raise HTTPException(
+            status_code=413,
+            detail=f"Too many files: limit is {_MAX_FILES} per request.",
+        )
     store = _get_store()
     total_chunks = 0
+    total_bytes = 0
 
     for upload in files:
         filename = upload.filename or "untitled"
@@ -174,7 +210,8 @@ async def ingest_files(
                 detail=(f"Unsupported file type: {ext}. Allowed: {allowed}"),
             )
 
-        data = await upload.read()
+        data = await _read_upload_capped(upload, _MAX_TOTAL_BYTES - total_bytes)
+        total_bytes += len(data)
 
         # Parse content based on extension
         if ext in (".txt", ".md", ".csv"):

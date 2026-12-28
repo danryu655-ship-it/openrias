@@ -125,6 +125,35 @@ class SkillImporter:
         )
         result.dangerous_capabilities = has_dangerous_capabilities(manifest)
 
+        # 1b. Content scan (fork hardening): a remote skill is untrusted
+        # instructions, so scan its body for prompt-injection patterns
+        # before it can be installed. Findings require the same explicit
+        # confirmation as dangerous capabilities; a scanner failure also
+        # fails closed instead of silently skipping the gate.
+        scan_findings: List[str] = []
+        try:
+            from openjarvis.security.injection_scanner import InjectionScanner
+
+            scan = InjectionScanner().scan(body)
+            scan_findings = sorted({f.pattern_name for f in scan.findings})
+        except Exception as exc:  # noqa: BLE001 - fail closed
+            scan_findings = [f"scanner-unavailable: {exc}"]
+        if scan_findings and result.trust_tier == TrustTier.UNREVIEWED:
+            result.requires_confirmation = True
+            if not confirm_dangerous:
+                result.success = False
+                result.warnings.append(
+                    "Refusing to install: content scan flagged this "
+                    f"unreviewed skill ({', '.join(scan_findings)}). Review "
+                    "the SKILL.md yourself; re-run with confirm_dangerous=True "
+                    "(or `--yes-dangerous` on the CLI) only if you trust it."
+                )
+                return result
+            result.warnings.append(
+                "Installed despite content-scan findings "
+                f"({', '.join(scan_findings)}) — confirmed by caller."
+            )
+
         if result.dangerous_capabilities and result.trust_tier == TrustTier.UNREVIEWED:
             result.requires_confirmation = True
             if not confirm_dangerous:
